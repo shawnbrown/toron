@@ -217,3 +217,63 @@ class TestUpdate(TempDataSpaceMixin, unittest.TestCase):
                 is_complete=1,
             ),
         )
+
+
+class TestRename(TempDataSpaceMixin, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        ds = bind_file(self.filepath, mode='rw')
+        ds.add_weight_group(
+            name='myweight',
+            is_complete=True,
+            make_default=False,
+        )
+
+    def get_namespace(self, old_name, new_name):  # <- Helper function.
+        """Get basic args for "weight rename" subcommand."""
+        return argparse.Namespace(
+            filepath=self.filepath,
+            command='weight',
+            subcommand='rename',
+            backup=False,
+            old_name=old_name,  # <- Set old name.
+            new_name=new_name,  # <- Set new name.
+            func=command_weight.rename,
+        )
+
+    def test_success(self):
+        args = self.get_namespace(old_name='myweight', new_name='NewName')
+
+        exit_code = command_weight.rename(args)  # Function under test.
+
+        self.assertEqual(exit_code, ExitCode.OK)
+        self.assertEqual(
+            bind_file(self.filepath, mode='ro').weight_groups,
+            [WeightGroup(id=1, name='NewName', description=None, selectors=None, is_complete=1)],
+        )
+
+    def test_old_name_not_found(self):
+        args = self.get_namespace(old_name='BadOldName', new_name='NewName')
+
+        with self.assertLogs('app-toron', level='INFO') as logs_cm:
+            exit_code = command_weight.rename(args)  # Function under test.
+
+        self.assertEqual(
+            logs_cm.output,
+            ["ERROR:app-toron:no weight group named 'BadOldName'"],
+        )
+        self.assertEqual(exit_code, ExitCode.ERR)
+
+    def test_new_name_collision(self):
+        # Add a second weight group and use the same name for `new_name`.
+        bind_file(self.filepath, mode='rw').add_weight_group(name='BadNewName')
+        args = self.get_namespace(old_name='myweight', new_name='BadNewName')
+
+        with self.assertLogs('app-toron', level='INFO') as logs_cm:
+            exit_code = command_weight.rename(args)  # Function under test.
+
+        self.assertEqual(
+            logs_cm.output,
+            ["ERROR:app-toron:a weight group named 'BadNewName' already exists"],
+        )
+        self.assertEqual(exit_code, ExitCode.ERR)

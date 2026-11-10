@@ -71,3 +71,25 @@ def update(args: argparse.Namespace) -> ExitCode:
         applogger.info(f'set weight {args.name!r} as the default')
 
     return ExitCode.OK
+
+
+def rename(args: argparse.Namespace) -> ExitCode:
+    """Rename an index weight group."""
+    ds = cli_bind_file(args.filepath, mode='rw')
+
+    # Old name must currently exist.
+    if ds.get_weight_group(args.old_name) is None:
+        applogger.error(f'no weight group named {args.old_name!r}')
+        return ExitCode.ERR
+
+    # New name must not exist.
+    if ds.get_weight_group(args.new_name) is not None:
+        applogger.error(f'a weight group named {args.new_name!r} already exists')
+        return ExitCode.ERR
+
+    # Process backup option and rename weight group.
+    process_backup_option(args, ds)
+    ds.edit_weight_group(args.old_name, name=args.new_name)
+    applogger.info(f'renamed weight group {args.old_name!r} -> {args.new_name!r}')
+
+    return ExitCode.OK
