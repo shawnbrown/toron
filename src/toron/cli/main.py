@@ -330,6 +330,25 @@ def get_parser() -> argparse.ArgumentParser:
     )
     parser_weight_update.set_defaults(func=command_weight.update)
 
+    # --- SUBCOMMAND: rename ---
+    parser_weight_rename = parser_weight_subparsers.add_parser(
+        'rename',
+        help='rename an index weight group',
+        description='Rename an index weight group from OLD_NAME to NEW_NAME.',
+        parents=[no_backup_parent],
+    )
+    parser_weight_rename.add_argument(
+        'old_name',
+        help='weight group to rename',
+        metavar='OLD_NAME'
+    )
+    parser_weight_rename.add_argument(
+        'new_name',
+        help='replacement weight group name',
+        metavar='NEW_NAME'
+    )
+    parser_weight_rename.set_defaults(func=command_weight.rename)
+
     # ------------------------------------------------------------------
     # COMMAND: index
     # ------------------------------------------------------------------
