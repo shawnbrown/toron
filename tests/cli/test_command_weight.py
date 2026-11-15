@@ -277,3 +277,51 @@ class TestRename(TempDataSpaceMixin, unittest.TestCase):
             ["ERROR:app-toron:a weight group named 'BadNewName' already exists"],
         )
         self.assertEqual(exit_code, ExitCode.ERR)
+
+
+class TestRemove(TempDataSpaceMixin, unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+
+    def get_namespace(self, name):  # <- Helper function.
+        """Get basic args for "weight rename" subcommand."""
+        return argparse.Namespace(
+            filepath=self.filepath,
+            command='weight',
+            subcommand='remove',
+            backup=False,
+            name=name,
+            func=command_weight.remove,
+        )
+
+    def test_success(self):
+        bind_file(self.filepath, mode='rw').add_weight_group(
+            'weight1', is_complete=True, make_default=False
+        )
+        bind_file(self.filepath, mode='rw').add_weight_group(
+            'weight2', is_complete=True, make_default=False
+        )
+
+        args = self.get_namespace(name='weight1')
+        exit_code = command_weight.remove(args)  # Function under test.
+
+        self.assertEqual(
+            bind_file(self.filepath, mode='ro').weight_groups,
+            [WeightGroup(id=2, name='weight2', description=None, selectors=None, is_complete=1)],
+        )
+        self.assertEqual(exit_code, ExitCode.OK)
+
+    def test_name_not_found(self):
+        bind_file(self.filepath, mode='rw').add_weight_group(
+            'weight1', is_complete=True, make_default=False
+        )
+
+        args = self.get_namespace(name='weight3')
+        with self.assertLogs('app-toron', level='INFO') as logs_cm:
+            exit_code = command_weight.remove(args)  # Function under test.
+
+        self.assertEqual(
+            logs_cm.output,
+            ["ERROR:app-toron:no weight group named 'weight3'"],
+        )
+        self.assertEqual(exit_code, ExitCode.ERR)

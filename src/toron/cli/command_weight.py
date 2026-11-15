@@ -93,3 +93,20 @@ def rename(args: argparse.Namespace) -> ExitCode:
     applogger.info(f'renamed weight group {args.old_name!r} -> {args.new_name!r}')
 
     return ExitCode.OK
+
+
+def remove(args: argparse.Namespace) -> ExitCode:
+    """Remove a weight group."""
+    ds = cli_bind_file(args.filepath, mode='rw')
+
+    # Name must currently exist.
+    if ds.get_weight_group(args.name) is None:
+        applogger.error(f'no weight group named {args.name!r}')
+        return ExitCode.ERR
+
+    # Process backup option and remove weight group.
+    process_backup_option(args, ds)
+    ds.drop_weight_group(args.name)
+    applogger.info(f'removed weight group {args.name!r}')
+
+    return ExitCode.OK

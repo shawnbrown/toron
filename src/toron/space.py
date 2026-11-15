@@ -1207,7 +1207,12 @@ class DataSpace(object):
             group_repo.delete_and_cascade(group.id)
             applogger.info(f'removed weight group {existing_name!r}')
 
-            if group.id == property_repo.get('default_weight_group_id'):
+            try:
+                default_group_id = property_repo.get('default_weight_group_id')
+            except KeyError:
+                default_group_id = None
+
+            if group.id == default_group_id:
                 property_repo.delete('default_weight_group_id')
                 applogger.warning(f'default weight group was removed')
 
