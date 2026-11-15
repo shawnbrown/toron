@@ -116,7 +116,7 @@ def get_parser() -> argparse.ArgumentParser:
     parser = ToronArgumentParser(
         prog='toron',
         description='View and edit the contents of Toron files.',
-        epilog='Run `%(prog)s COMMAND -h` for command-specific options.',
+        epilog='Run `toron COMMAND -h` for command-specific options.',
     )
     parser.add_argument(
         '--version',
@@ -198,7 +198,7 @@ def get_parser() -> argparse.ArgumentParser:
     parser_label_update = parser_label_subparsers.add_parser(
         'update',
         help='update the position of a label',
-        description='Update the position of a label.',
+        description='Update the position of an index label.',
         parents=[no_backup_parent],
     )
     parser_label_update.add_argument(
@@ -231,17 +231,17 @@ def get_parser() -> argparse.ArgumentParser:
     parser_label_rename = parser_label_subparsers.add_parser(
         'rename',
         help='rename a label',
-        description='Rename a label from OLD_NAME to NEW_NAME.',
+        description='Rename an existing index label.',
         parents=[no_backup_parent],
     )
     parser_label_rename.add_argument(
         'old_name',
-        help='index label to rename',
+        help='current name of the label',
         metavar='OLD_NAME'
     )
     parser_label_rename.add_argument(
         'new_name',
-        help='replacement label name',
+        help='new name for the label',
         metavar='NEW_NAME'
     )
     parser_label_rename.set_defaults(func=command_label.rename)
@@ -268,18 +268,18 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: add ---
     parser_weight_add = parser_weight_subparsers.add_parser(
         'add',
-        help='add an index weight group',
+        help='add a weight group',
         description='Add an index weight group to a file.',
         parents=[no_backup_parent],
     )
     parser_weight_add.add_argument(
         'name',
-        help='name of index weight to add',
+        help='name of the weight group to add',
         metavar='NAME',
     )
     parser_weight_add.add_argument(
         '--description',
-        help='include a description of weight group',
+        help='include a description of the weight group',
     )
     parser_weight_add.add_argument(
         '--selector',
@@ -298,18 +298,18 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: update ---
     parser_weight_update = parser_weight_subparsers.add_parser(
         'update',
-        help='update an index weight group',
+        help='update a weight group',
         description='Update the properties of an index weight group.',
         parents=[no_backup_parent],
     )
     parser_weight_update.add_argument(
         'name',
-        help='name of index weight to update',
+        help='name of the weight group to update',
         metavar='NAME',
     )
     parser_weight_update.add_argument(
         '--description',
-        help="change the weight's description",
+        help="change the weight group's description",
     )
     parser_weight_update.add_argument(
         '--add-selector',
@@ -326,25 +326,25 @@ def get_parser() -> argparse.ArgumentParser:
     parser_weight_update.add_argument(
         '--make-default',
         action='store_true',
-        help='set as the default weight group',
+        help='make this the default weight group',
     )
     parser_weight_update.set_defaults(func=command_weight.update)
 
     # --- SUBCOMMAND: rename ---
     parser_weight_rename = parser_weight_subparsers.add_parser(
         'rename',
-        help='rename an index weight group',
-        description='Rename an index weight group from OLD_NAME to NEW_NAME.',
+        help='rename a weight group',
+        description='Rename an existing index weight group.',
         parents=[no_backup_parent],
     )
     parser_weight_rename.add_argument(
         'old_name',
-        help='weight group to rename',
+        help='current name of the weight group',
         metavar='OLD_NAME'
     )
     parser_weight_rename.add_argument(
         'new_name',
-        help='replacement weight group name',
+        help='new name for the weight group',
         metavar='NEW_NAME'
     )
     parser_weight_rename.set_defaults(func=command_weight.rename)
@@ -375,7 +375,7 @@ def get_parser() -> argparse.ArgumentParser:
         help='load index records from SOURCE file',
         description='Load index records from a SOURCE file.',
         epilog=(
-            'The SOURCE file must contain label and weight columns '
+            'The SOURCE data must contain label and weight columns '
             'matching those defined in the FILE.'
         ),
         parents=[no_backup_parent],
@@ -416,7 +416,7 @@ def get_parser() -> argparse.ArgumentParser:
     parser_index_export.add_argument(
         '-f', '--force',
         action='store_true',
-        help='force overwrite of TARGET if it already exists',
+        help='force an overwrite of TARGET if it already exists',
     )
     parser_index_export.set_defaults(func=command_index.export_records)
 
@@ -466,10 +466,7 @@ def get_parser() -> argparse.ArgumentParser:
         'attribute',
         help='manage attribute names',
         description='Manage attribute names used by quantities.',
-        epilog=(
-            'Attributes are text values that describe and categorize '
-            'quantities.'
-        ),
+        epilog='Attributes are text values used to categorize quantities.',
     )
     parser_attribute_subparsers = parser_attribute.add_subparsers(
         dest='subcommand',
@@ -616,7 +613,7 @@ def get_parser() -> argparse.ArgumentParser:
     parser_quantity_export.add_argument(
         '-f', '--force',
         action='store_true',
-        help='force overwrite of TARGET if it already exists',
+        help='force an overwrite of TARGET if it already exists',
     )
     parser_quantity_export.set_defaults(func=command_quantity.export_records)
 
@@ -643,7 +640,7 @@ def get_parser() -> argparse.ArgumentParser:
         prog='toron FILE1 : FILE2',
         description='Manage relations between FILE1 and FILE2.',
         epilog='Run `toron : COMMAND -h` for command-specific help.',
-        help='manage relations between files (run `%(prog)s : -h` for details)',
+        help='manage relations between files (run `toron : -h` for details)',
     )
     parser_rel.add_argument(
         'filepath2',
@@ -819,7 +816,7 @@ def get_parser() -> argparse.ArgumentParser:
     parser_rel_export.add_argument(
         '-f', '--force',
         action='store_true',
-        help='force overwrite of TARGET if it already exists',
+        help='force an overwrite of TARGET if it already exists',
     )
     parser_rel_export.add_argument(
         '--link',
