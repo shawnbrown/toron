@@ -349,6 +349,20 @@ def get_parser() -> argparse.ArgumentParser:
     )
     parser_weight_rename.set_defaults(func=command_weight.rename)
 
+    # --- SUBCOMMAND: remove ---
+    parser_weight_remove = parser_weight_subparsers.add_parser(
+        'remove',
+        help='remove a weight group',
+        description='Remove an index weight group.',
+        parents=[no_backup_parent],
+    )
+    parser_weight_remove.add_argument(
+        'name',
+        help='name of the weight group to remove',
+        metavar='NAME'
+    )
+    parser_weight_remove.set_defaults(func=command_weight.remove)
+
     # ------------------------------------------------------------------
     # COMMAND: index
     # ------------------------------------------------------------------

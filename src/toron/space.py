@@ -1205,7 +1205,6 @@ class DataSpace(object):
                 return  # <- EXIT!
 
             group_repo.delete_and_cascade(group.id)
-            applogger.info(f'removed weight group {existing_name!r}')
 
             try:
                 default_group_id = property_repo.get('default_weight_group_id')
@@ -1214,7 +1213,7 @@ class DataSpace(object):
 
             if group.id == default_group_id:
                 property_repo.delete('default_weight_group_id')
-                applogger.warning(f'default weight group was removed')
+                applogger.warning(f'default weight group no longer defined')
 
     def _select_weights(
         self,

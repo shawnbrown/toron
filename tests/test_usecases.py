@@ -538,24 +538,34 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
             "INFO: added index weight group 'wght' to .+file1.ds\n",
         )
         self.assertMainRegex(
+            [self.filepath1, 'weight', 'add', 'WGHT_BAD'],
+            "INFO: added index weight group 'WGHT_BAD' to .+file1.ds\n",
+        )
+        self.assertMainRegex(
             [self.filepath2, 'weight', 'add', 'some_weight'],
             ("WARNING: setting default weight group: 'some_weight'\n"
              "INFO: added index weight group 'some_weight' to .+file2.ds\n"),
         )
 
-    def test_005_update_weight(self):
+    def test_005_remove_weight(self):
+        self.assertMain(
+            [self.filepath1, 'weight', 'remove', 'WGHT_BAD'],
+            "INFO: removed weight group 'WGHT_BAD'\n",
+        )
+
+    def test_006_update_weight(self):
         self.assertMain(
             [self.filepath1, 'weight', 'update', 'wght', '--description', 'Description of weight.'],
             "INFO: changed description: 'Description of weight.'\n",
         )
 
-    def test_006_rename_weight(self):
+    def test_007_rename_weight(self):
         self.assertMain(
             [self.filepath2, 'weight', 'rename', 'some_weight', 'wght'],
             "INFO: renamed weight group 'some_weight' -> 'wght'\n",
         )
 
-    def test_007_import_index(self):
+    def test_008_import_index(self):
         """Load index records from file."""
         csv_path1 = os.path.join(self.__class__.dirpath, 'file1_index.csv')
         with open(csv_path1, 'w') as f:
@@ -601,7 +611,7 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
              'INFO: loaded 9 index weights\n'),
         )
 
-    def test_008_export_index(self):
+    def test_009_export_index(self):
         """Write index records to drive."""
         csv_path = os.path.join(self.__class__.dirpath, 'index-file1.csv')
 
@@ -631,7 +641,7 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
         )
         self.assertEqual(csv_contents, expected)
 
-    def test_009_add_partitions(self):
+    def test_010_add_partitions(self):
         """Add partition definitions to both files."""
         # Add two partitions to filepath1.
         self.assertMain(
@@ -648,14 +658,14 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
             "INFO: added partition definition: {'lbl1'}\n",
         )
 
-    def test_010_add_attributes(self):
+    def test_011_add_attributes(self):
         """Add an attribute name to filepath1."""
         self.assertMain(
             [self.filepath1, 'attribute', 'add', 'code'],
             "INFO: added attribute columns: 'code'\n",
         )
 
-    def test_011_import_quantities(self):
+    def test_012_import_quantities(self):
         """Load quantity records from CSV file."""
         csv_path = os.path.join(self.__class__.dirpath, 'file1_quantity.csv')
         with open(csv_path, 'w') as f:
@@ -679,7 +689,7 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
             'INFO: loaded 10 quantities\n',
         )
 
-    def test_012_export_quantity(self):
+    def test_013_export_quantity(self):
         """Write quantity records to drive."""
         csv_path = os.path.join(self.__class__.dirpath, 'quantity-file1.csv')
 
@@ -709,7 +719,7 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
         )
         self.assertEqual(csv_contents, expected)
 
-    def test_013_add_link(self):
+    def test_014_add_link(self):
         """Create a link named "population" between file1.ds and file2.ds."""
         self.assertMain(
             [self.filepath1, ':', self.filepath2, 'add', 'population'],
@@ -719,7 +729,7 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
              "WARNING: setting default link: 'population'\n"),
         )
 
-    def test_014_add_and_remove_link(self):
+    def test_015_add_and_remove_link(self):
         """Create a second link named "count" and then remove it."""
         # Add a second link to each file.
         self.assertMain(
@@ -738,7 +748,7 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
         self.assertEqual(len(bind_file(self.filepath1, mode='ro').get_links()), 1)
         self.assertEqual(len(bind_file(self.filepath2, mode='ro').get_links()), 1)
 
-    def test_015_import_mapping(self):
+    def test_016_import_mapping(self):
         csv_path = os.path.join(self.__class__.dirpath, 'file1_file2_mapping.csv')
         with open(csv_path, 'w') as f:
             f.write(
@@ -771,7 +781,7 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
              'INFO: mapping is complete\n'),
         )
 
-    def test_016_export_mapping(self):
+    def test_017_export_mapping(self):
         """Write mapping records to drive."""
         csv_path = os.path.join(self.__class__.dirpath, 'mapping-file1-file2.csv')
 
@@ -804,7 +814,7 @@ class TestBuildUsingCLI(IncrementalTestingMixin, unittest.TestCase):
         )
         self.assertEqual(csv_contents, expected)
 
-    def test_017_disaggregate_translate(self):
+    def test_018_disaggregate_translate(self):
         """Test disaggregation using API (not CLI at the moment)."""
         ds1 = bind_file(self.filepath1, mode='ro')
         ds2 = bind_file(self.filepath2, mode='ro')

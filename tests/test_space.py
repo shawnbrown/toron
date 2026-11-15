@@ -2657,8 +2657,7 @@ class TestDataSpaceWeightGroupMethods(unittest.TestCase):
 
         self.assertEqual(
             cm.output,
-            ["INFO:app-toron.space:removed weight group 'name_a'",
-             "WARNING:app-toron.space:default weight group was removed"],
+            ["WARNING:app-toron.space:default weight group no longer defined"],
         )
 
         msg = 'weight group and associated weights should be deleted'
