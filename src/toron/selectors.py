@@ -5,7 +5,6 @@ from itertools import groupby
 from json import loads, JSONDecodeError
 from ._typing import (
     Any,
-    AnyStr,
     Dict,
     Hashable,
     Iterable,
@@ -525,7 +524,7 @@ class SelectorSyntaxError(SyntaxError):
 
 
 def convert_text_selectors(
-    selector_json: AnyStr
+    selector_json: str
 ) -> List[Union[SimpleSelector, SelectorContainer]]:
     """Convert JSON TEXT_SELECTORS into list of Selector objects.
 
@@ -657,7 +656,7 @@ class GetMatchingKey(object):
         self._selector_dict = {k: frozenset(v) for k, v in selectors if v}
         self._default = default
 
-    def __call__(self, row_obj: Union[AnyStr, Dict[str, str]]) -> Any:
+    def __call__(self, row_obj: Union[str, Dict[str, str]]) -> Any:
         if isinstance(row_obj, dict):
             row_dict = dict(row_obj)
         else:
