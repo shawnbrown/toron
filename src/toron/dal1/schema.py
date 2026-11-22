@@ -118,8 +118,6 @@ with closing(sqlite3.connect(':memory:')) as _con:
 def create_schema_tables(cur: sqlite3.Cursor) -> None:
     """Create tables and set starting values for Toron DataSpace schema."""
     cur.executescript("""
-        PRAGMA foreign_keys = ON;
-
         /* Uses AUTOINCREMENT because 'index_id' must not be reused. */
         CREATE TABLE main.label_index(
             index_id INTEGER PRIMARY KEY AUTOINCREMENT
@@ -800,7 +798,8 @@ def create_toron_json_object_keep(connection: sqlite3.Connection) -> None:
 def create_functions_and_temporary_triggers(
     connection: sqlite3.Connection
 ) -> None:
-    """Create SQL functions and temporary triggers for Toron schema.
+    """Create SQL functions and temp triggers and enable foreign keys
+    for Toron schema.
 
     .. important::
 
@@ -808,6 +807,8 @@ def create_functions_and_temporary_triggers(
         Toron DataSpace SQL schema. It should not be called on an empty
         database or a database containing some other schema.
     """
+    connection.execute('PRAGMA foreign_keys = ON')
+
     if not SQLITE_ENABLE_JSON1:
         create_toron_check_selectors(connection)
         create_toron_check_attributes(connection)
