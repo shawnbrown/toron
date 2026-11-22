@@ -810,6 +810,8 @@ def create_functions_and_temporary_triggers(
     connection.execute('PRAGMA foreign_keys = ON')
 
     if not SQLITE_ENABLE_JSON1:
+        # These SQL functions are used by temp triggers when the JSON1
+        # built-in extension is not enabled.
         create_toron_check_selectors(connection)
         create_toron_check_attributes(connection)
         create_toron_check_user_properties(connection)
