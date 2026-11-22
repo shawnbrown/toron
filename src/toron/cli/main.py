@@ -182,8 +182,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: add ---
     parser_label_add = parser_label_subparsers.add_parser(
         'add',
-        help='add label names',
-        description='Add index label names.',
+        help='create new label names',
+        description='Create new index label names.',
         epilog='Label names can be separate arguments or a comma-separated list.',
         parents=[no_backup_parent],
     )
@@ -198,8 +198,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: update ---
     parser_label_update = parser_label_subparsers.add_parser(
         'update',
-        help='update the position of a label',
-        description='Update the position of an index label.',
+        help='modify the position of a label',
+        description='Modify the position of an index label.',
         parents=[no_backup_parent],
     )
     parser_label_update.add_argument(
@@ -231,8 +231,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: rename ---
     parser_label_rename = parser_label_subparsers.add_parser(
         'rename',
-        help='rename a label',
-        description='Rename an existing index label.',
+        help='change the name of a label',
+        description='Change the name of an index label.',
         parents=[no_backup_parent],
     )
     parser_label_rename.add_argument(
@@ -269,8 +269,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: add ---
     parser_weight_add = parser_weight_subparsers.add_parser(
         'add',
-        help='add a weight group',
-        description='Add an index weight group to a file.',
+        help='create a new weight group',
+        description='Create a new index weight group.',
         parents=[no_backup_parent],
     )
     parser_weight_add.add_argument(
@@ -299,8 +299,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: update ---
     parser_weight_update = parser_weight_subparsers.add_parser(
         'update',
-        help='update a weight group',
-        description='Update the properties of an index weight group.',
+        help='modify the properties of a weight group',
+        description='Modify the properties of an index weight group.',
         parents=[no_backup_parent],
     )
     parser_weight_update.add_argument(
@@ -334,8 +334,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: rename ---
     parser_weight_rename = parser_weight_subparsers.add_parser(
         'rename',
-        help='rename a weight group',
-        description='Rename an existing index weight group.',
+        help='change the name of a weight group',
+        description='Change the name of an index weight group.',
         parents=[no_backup_parent],
     )
     parser_weight_rename.add_argument(
@@ -353,8 +353,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: remove ---
     parser_weight_remove = parser_weight_subparsers.add_parser(
         'remove',
-        help='remove a weight group',
-        description='Remove an index weight group.',
+        help='delete a weight group',
+        description='Delete an index weight group.',
         parents=[no_backup_parent],
     )
     parser_weight_remove.add_argument(
@@ -387,7 +387,7 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: import ---
     parser_index_import = parser_index_subparsers.add_parser(
         'import',
-        help='load index records from SOURCE file',
+        help='load index records from a file',
         description='Load index records from a SOURCE file.',
         epilog=(
             'The SOURCE data must contain label and weight columns '
@@ -417,7 +417,7 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: export ---
     parser_index_export = parser_index_subparsers.add_parser(
         'export',
-        help='write index records to TARGET file or directory',
+        help='write index records to a file or directory',
         description=(
             'Write index records to a TARGET file or directory; '
             'uses an auto-generated name if TARGET is a directory.'
@@ -459,10 +459,10 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: add ---
     parser_partition_add = parser_partition_subparsers.add_parser(
         'add',
-        help='add a partition definition',
+        help='create a new partition definition',
         description=(
-            'Add a new partition definition. Label names may be provided as '
-            'separate arguments or as a comma-separated list.'
+            'Create a new partition definition. Label names may be provided '
+            'as separate arguments or as a comma-separated list.'
         ),
         parents=[no_backup_parent],
     )
@@ -492,8 +492,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: add ---
     parser_attribute_add = parser_attribute_subparsers.add_parser(
         'add',
-        help='add attribute names',
-        description='Add attribute names to a file.',
+        help='create new attribute names',
+        description='Create new attribute names.',
         epilog=(
             'Attribute names can be separate arguments or a comma-separated '
             'list.'
@@ -511,8 +511,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: update ---
     parser_attribute_update = parser_attribute_subparsers.add_parser(
         'update',
-        help='update the position of an attribute',
-        description='Update the position of an attribute.',
+        help='modify the position of an attribute',
+        description='Modify the position of an attribute.',
         parents=[no_backup_parent],
     )
     parser_attribute_update.add_argument(
@@ -653,8 +653,14 @@ def get_parser() -> argparse.ArgumentParser:
     parser_rel = subparsers.add_parser(
         ':',  # <- Relation operator.
         prog='toron FILE1 : FILE2',
-        description='Manage relations between FILE1 and FILE2.',
-        epilog='Run `toron : COMMAND -h` for command-specific help.',
+        description='Manage links and mappings between FILE1 and FILE2.',
+        epilog=(
+            "A link is a named relationship between two files. Its mappings "
+            "are weighted matches between index records in one file and "
+            "index records in the other. Create a new link with 'add' and "
+            "load its associated mappings with 'import'. "
+            "Run `toron : COMMAND -h` for command-specific help."
+        ),
         help='manage relations between files (run `toron : -h` for details)',
     )
     parser_rel.add_argument(
@@ -672,9 +678,8 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: add ---
     parser_rel_add = parser_rel_subparsers.add_parser(
         'add',
-        help='add a new link between files',
-        description='Add a new link between files.',
-        epilog='A link establishes a named relationship between two files.',
+        help='create a new link between FILE1 and FILE2',
+        description='Create a new link between FILE1 and FILE2.',
         parents=[no_backup_parent],
     )
     parser_rel_add.add_argument(
@@ -721,8 +726,11 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: remove ---
     parser_rel_remove = parser_rel_subparsers.add_parser(
         'remove',
-        help='remove a link from between files',
-        description='Remove a link from between files.',
+        help='delete a link between FILE1 and FILE2',
+        description=(
+            'Delete a link between FILE1 and FILE2 and all of its mapping '
+            'records.'
+        ),
         parents=[no_backup_parent],
     )
     parser_rel_remove.add_argument(
@@ -753,11 +761,11 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: import ---
     parser_rel_import = parser_rel_subparsers.add_parser(
         'import',
-        help='load mapping records from SOURCE file',
-        description='Load mapping records from a SOURCE file.',
+        help='load mapping records from a file',
+        description='Load mappings from a SOURCE file for an existing link.',
         epilog=(
-            'Mappings define weighted matches between index records across '
-            'two linked files.'
+            "If only one link exists between FILE1 and FILE2, it is used "
+            "automatically. If multiple links exist, '--link' is required."
         ),
         parents=[no_backup_parent],
     )
@@ -772,14 +780,14 @@ def get_parser() -> argparse.ArgumentParser:
         action='store_const',
         const='left',
         dest='direction',
-        help='add single direction, FILE1 <- FILE2',
+        help='load a single direction, FILE1 <- FILE2',
     )
     parser_rel_import_group.add_argument(
         '--right',
         action='store_const',
         const='right',
         dest='direction',
-        help='add single direction, FILE1 -> FILE2',
+        help='load a single direction, FILE1 -> FILE2',
     )
     parser_rel_import.add_argument(
         '--match-limit',
@@ -812,7 +820,7 @@ def get_parser() -> argparse.ArgumentParser:
     # --- SUBCOMMAND: export ---
     parser_rel_export = parser_rel_subparsers.add_parser(
         'export',
-        help='write mapping records to TARGET file or directory',
+        help='write mapping records to a file or directory',
         description=(
             'Write mapping records to a TARGET file or directory; uses an '
             'auto-generated name if TARGET is a directory.'
