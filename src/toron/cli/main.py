@@ -83,9 +83,10 @@ def get_parser() -> argparse.ArgumentParser:
                 # COMMAND alone, insert dummy values for missing file arguments.
                 if first == ':':
                     return ['<dummy-FILE1>', ':', '<dummy-FILE2>'] + args[1:]
-                if second not in self._choices_ref and (
-                    first in self._choices_ref or (first and not isfile(first))
-                ):
+
+                if (second not in self._choices_ref
+                    and (first in self._choices_ref
+                         or (first and not isfile(first)))):
                     return ['<dummy-FILE>'] + args
 
                 return args
