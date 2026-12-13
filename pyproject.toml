@@ -40,58 +40,77 @@ toron = "toron.cli.main:main"
 [project.urls]
 Homepage = "https://github.com/shawnbrown/toron"
 
+# ======================================================================
+# tox configuration
+# ======================================================================
 [tool.tox]
-legacy_tox_ini = """
-  [tox]
-  minversion = 4.0.0
-  envlist = check_types, check_deps, py3{9,10,11,12,13,14,15,16}, pypy3{11,12}
-  skip_missing_interpreters = true
-  isolated_build = true
+min_version = "4.0.0"
+env_list = [
+  "check_types",
+  "check_deps",
+  "py39", "py310", "py311", "py312", "py313", "py314", "py315", "py316",
+  "pypy311", "pypy312",
+]
+skip_missing_interpreters = true
 
-  [testenv]
-  package = editable
-  deps =
-    py3{9,10,11,12,13,14,15}: pandas; sys_platform == "linux" or sys_platform == "win32"
-    py3{10,11,12,13,14,15}: pandas; sys_platform == "darwin"
-  commands_pre =
-    python --version
-    python -c 'import sqlite3; print(f"SQLite {sqlite3.sqlite_version}")'
-    python -m pip freeze --local --exclude toron
-  commands =
-    python -O -W default -m unittest
+# --- env_run_base: Default settings applied to all tox run environments. ---
+[tool.tox.env_run_base]
+package = "editable"
+deps = [
+  """pandas; (sys_platform == 'linux' or sys_platform == 'win32') \
+    and platform_python_implementation == 'CPython' \
+    and python_version < '3.16'""",
+  """pandas; sys_platform == 'darwin' \
+    and platform_python_implementation == 'CPython' \
+    and python_version >= '3.10' \
+    and python_version < '3.16'""",
+]
+commands_pre = [
+  ["python", "--version"],
+  ["python", "-c", 'import sqlite3; print(f"SQLite {sqlite3.sqlite_version}")'],
+  ["python", "-m", "pip", "freeze", "--local", "--exclude", "toron"],
+]
+commands = [
+  ["python", "-O", "-W", "default", "-m", "unittest"],
+]
 
-  [testenv:check_types]
-  # Run type checker to verify type hints.
-  deps =
-    mypy >= 1.7.0
-    pandas
-    pandas-stubs
-    types-colorama >= 0.4.15; platform_system == 'Windows'
-  commands_pre =
-    python --version
-    mypy --version
-  commands =
-    mypy src/toron
+# --- check_types: Run type checker to verify type hints. ---
+[tool.tox.env.check_types]
+deps = [
+  "mypy >= 1.7.0",
+  "pandas",
+  "pandas-stubs",
+  "types-colorama >= 0.4.15; platform_system == 'Windows'",
+]
+commands_pre = [
+  ["python", "--version"],
+  ["mypy", "--version"],
+]
+commands = [
+  ["mypy", "src/toron"],
+]
 
-  [testenv:check_deps]
-  # Install toron by itself and verify minimum dependencies.
-  isolated_build = true
-  skip_install = false
-  deps =
-  commands_pre =
-    python --version
-  commands =
-    python tests/check_dependencies.py
+# --- check_deps: Install toron by itself and verify minimum dependencies. ---
+[tool.tox.env.check_deps]
+skip_install = false
+deps = []
+commands_pre = [
+  ["python", "--version"],
+]
+commands = [
+  ["python", "tests/check_dependencies.py"],
+]
 
-  [testenv:build_dist]
-  # Build source-distribution and wheel in the 'dist/' directory.
-  skip_install = true
-  deps =
-    setuptools >= 61.0.0
-    build
-    twine
-  commands =
-    python -m build --no-isolation
-  commands_post =
-    python -m twine check --strict dist/*
-"""
+# --- build_dist: Build source-distribution and wheel in 'dist/' directory. ---
+[tool.tox.env.build_dist]
+skip_install = true
+deps = [
+  "setuptools >= 61.0.0",
+  "build",
+  "twine",
+]
+commands_pre = []
+commands = [
+  ["python", "-m", "build", "--no-isolation"],
+  ["python", "-m", "twine", "check", "--strict", "dist/*"],
+]
